@@ -1,0 +1,19 @@
+{
+  "name": "ESPHome Device Driver",
+  // Same tooling image as scripts/tools.ps1 and the release workflow (JDK 17, Maven, OpenSSL,
+  // actionlint, IA module-signer). Never add a mount of the signing key folder here.
+  "build": {
+    "dockerfile": "../tools/Dockerfile",
+    "context": "../tools",
+    "target": "tools"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack"
+      ]
+    }
+  },
+  // Non-root user that ships with the Ubuntu 24.04 base image.
+  "remoteUser": "ubuntu"
+}
