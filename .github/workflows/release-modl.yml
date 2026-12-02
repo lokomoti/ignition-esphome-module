@@ -91,10 +91,13 @@ jobs:
 
       - name: Release notes
         run: |
+          # Plain assignments so an unreadable file fails the step instead of writing an empty sum.
+          sum="$(sha256sum "$UNSIGNED_MODL")"
+          sum="${sum%% *}"
           {
             echo "**This module is unsigned.** Ignition only installs it on gateways in developer mode."
             echo
-            echo "SHA-256 \`ESP-Home-device-driver-unsigned.modl\`: \`$(sha256sum "$UNSIGNED_MODL" | cut -d' ' -f1)\`"
+            echo "SHA-256 \`ESP-Home-device-driver-unsigned.modl\`: \`$sum\`"
           } > "$RUNNER_TEMP/notes.md"
 
       - name: Create GitHub Release and upload MODL
@@ -178,12 +181,17 @@ jobs:
 
       - name: Release notes
         run: |
+          # Plain assignments so an unreadable file fails the step instead of writing an empty value.
+          cert_sha="$(tr -d '[:space:]' < signing/lokomoti-signing.sha256)"
+          [ -n "$cert_sha" ] || { echo "::error::signing/lokomoti-signing.sha256 is empty"; exit 1; }
+          sum="$(sha256sum "$SIGNED_MODL")"
+          sum="${sum%% *}"
           {
             echo "Signed with the self-signed \`CN=lokomoti\` certificate. Check its fingerprint before trusting it on a gateway:"
             echo
-            echo "Certificate SHA-256: \`$(tr -d '[:space:]' < signing/lokomoti-signing.sha256)\`"
+            echo "Certificate SHA-256: \`$cert_sha\`"
             echo
-            echo "SHA-256 \`ESP-Home-device-driver-signed.modl\`: \`$(sha256sum "$SIGNED_MODL" | cut -d' ' -f1)\`"
+            echo "SHA-256 \`ESP-Home-device-driver-signed.modl\`: \`$sum\`"
           } > "$RUNNER_TEMP/notes.md"
 
       - name: Create GitHub Release and upload signed MODL

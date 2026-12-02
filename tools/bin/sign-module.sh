@@ -80,6 +80,9 @@ unset SIGNING_PASSWORD
 java -cp /opt/tools/classes VerifyModuleSignature "$tmp_out" "$EXPECTED_CERT_SHA256" >/dev/null \
     || fail "signed module failed verification; nothing written to $MODULE_OUT"
 
+# mktemp creates the file as 0600; the signed module is public, and the CI runner user (not root)
+# has to read it for the release upload.
+chmod 0644 "$tmp_out"
 mv "$tmp_out" "$MODULE_OUT"
 trap - EXIT
 java -cp /opt/tools/classes VerifyModuleSignature "$MODULE_OUT" "$EXPECTED_CERT_SHA256"
